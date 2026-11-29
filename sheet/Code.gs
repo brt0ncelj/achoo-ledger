@@ -2,7 +2,7 @@
 // Paste this into Extensions → Apps Script of your Sheet, then deploy as a Web app.
 
 const SHEET = 'Log';
-const HEAD = ['Time', 'Event', 'Phone local time', 'Unix ms', 'ID', 'Location'];
+const HEAD = ['Time', 'Event', 'Phone local time', 'Unix ms', 'ID', 'Location', 'Vibe'];
 
 function sheet_() {
   const ss = SpreadsheetApp.getActive();
@@ -13,8 +13,8 @@ function sheet_() {
     sh.setFrozenRows(1);
     sh.getRange('A:A').setNumberFormat('yyyy-mm-dd hh:mm:ss');
   }
-  // Older sheets: add the Location header if it's missing
-  if (sh.getRange(1, 6).getValue() !== 'Location') sh.getRange(1, 6).setValue('Location');
+  // Older sheets: add any missing headers (Location, Vibe)
+  HEAD.forEach((h, i) => { if (sh.getRange(1, i + 1).getValue() !== h) sh.getRange(1, i + 1).setValue(h); });
   return sh;
 }
 
@@ -38,7 +38,7 @@ function doPost(e) {
       const id = String(op.id);
       if (op.op === 'add') {
         if (!idx.has(id) && !newRows.has(id)) {
-          newRows.set(id, [new Date(op.t), op.k === 'p' ? 'antihistamine' : 'sneeze', op.iso, op.t, id, op.l || '']);
+          newRows.set(id, [new Date(op.t), op.k === 'p' ? 'antihistamine' : 'sneeze', op.iso, op.t, id, op.l || '', op.v || '']);
         }
       } else if (op.op === 'del') {
         if (newRows.has(id)) newRows.delete(id);
